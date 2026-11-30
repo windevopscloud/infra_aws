@@ -328,15 +328,19 @@ resource "helm_release" "kps" {
           "service.beta.kubernetes.io/aws-load-balancer-healthcheck-path"                  = "/api/health"
         }
       }
+      # the pod volume (CSI) is declared here, the mount below points at it by name
+      extraContainerVolumes = [{
+        name = "tls"
+        csi = {
+          driver           = "secrets-store.csi.k8s.io"
+          readOnly         = true
+          volumeAttributes = { secretProviderClass = "grafana-tls" }
+        }
+      }]
       extraVolumeMounts = [{
         name      = "tls"
         mountPath = "/etc/grafana/tls"
         readOnly  = true
-        csi       = true
-        data = {
-          driver           = "secrets-store.csi.k8s.io"
-          volumeAttributes = { secretProviderClass = "grafana-tls" }
-        }
       }]
       readinessProbe = { httpGet = { path = "/api/health", port = 3000, scheme = "HTTPS" } }
       livenessProbe = {
