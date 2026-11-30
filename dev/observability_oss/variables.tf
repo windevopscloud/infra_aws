@@ -9,22 +9,23 @@ variable "namespace" {
   default = "monitoring"
 }
 
-# Helm accepts ranges here. Pin to the exact version once you have seen it install.
+# Exact versions only: the Helm provider rejects ranges (as shown by the first plan).
 variable "kube_prometheus_stack_version" {
   type    = string
-  default = ">=86.0.0 <87.0.0"
+  default = "86.3.2"
 }
 variable "loki_version" {
   type    = string
-  default = ">=18.7.0 <19.0.0"
+  default = "18.17.1"
 }
 variable "tempo_version" {
   type    = string
-  default = ">=1.0.0"
+  default = "3.2.1"
 }
 variable "alloy_version" {
-  type    = string
-  default = ">=1.0.0"
+  type        = string
+  default     = null
+  description = "null = latest chart. Pin it to the exact version the plan shows, like the others"
 }
 
 variable "prometheus_retention" {
