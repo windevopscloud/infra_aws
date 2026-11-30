@@ -56,5 +56,5 @@ cognito_external_auth_domain = "auth-ext.windevopscloud.com"
 cognito_corp_auth_domain     = "auth-corp.windevopscloud.com"
 
 # observability: set either to false to leave that stack out (both true = run side by side)
-enable_observability_aws = true
+enable_observability_aws = false
 enable_observability_oss = true
