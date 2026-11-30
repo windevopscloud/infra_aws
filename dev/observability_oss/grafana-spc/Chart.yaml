@@ -1,0 +1,4 @@
+apiVersion: v2
+name: grafana-spc
+version: 0.1.0
+description: Secrets Store CSI class that mounts the Grafana TLS cert

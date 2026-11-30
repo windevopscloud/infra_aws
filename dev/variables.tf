@@ -190,3 +190,15 @@ variable "cognito_corp_auth_domain" {
 variable "apihosts" {
   type = map(string)
 }
+
+variable "enable_observability_aws" {
+  type        = bool
+  default     = true
+  description = "AWS native: CloudWatch Observability, ADOT collector, X-Ray"
+}
+
+variable "enable_observability_oss" {
+  type        = bool
+  default     = true
+  description = "Open source: Prometheus, Grafana, Loki, Tempo, Alloy"
+}

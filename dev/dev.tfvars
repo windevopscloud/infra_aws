@@ -54,3 +54,7 @@ cognito_external_test_users  = ["ext-user1"]
 cognito_corp_test_users      = ["corp-user1"]
 cognito_external_auth_domain = "auth-ext.windevopscloud.com"
 cognito_corp_auth_domain     = "auth-corp.windevopscloud.com"
+
+# observability: set either to false to leave that stack out (both true = run side by side)
+enable_observability_aws = true
+enable_observability_oss = true

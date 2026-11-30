@@ -17,3 +17,9 @@ variable "trace_sampling_percentage" {
 }
 
 variable "tags" { type = map(string) }
+
+variable "tempo_endpoint" {
+  type        = string
+  default     = ""
+  description = "host:4317 of Tempo (observability_oss). Empty = traces go to X-Ray only"
+}

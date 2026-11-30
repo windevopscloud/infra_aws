@@ -145,6 +145,9 @@ module "istio" {
   istio_version     = var.istio_version
   oidc_provider_arn = module.eks.oidc_provider_arn
 
+  # spans go to the ADOT collector when AWS observability is on, otherwise straight to Tempo
+  tracing_service = var.enable_observability_aws ? "otel-collector.observability.svc.cluster.local" : (var.enable_observability_oss ? "tempo.monitoring.svc.cluster.local" : "otel-collector.observability.svc.cluster.local")
+
   depends_on = [module.lbcontroller]
 }
 
@@ -205,6 +208,7 @@ module "streamnotify" {
 
 module "observability" {
   source = "./observability"
+  count  = var.enable_observability_aws ? 1 : 0
 
   environment       = var.environment
   aws_region        = var.aws_region
@@ -212,8 +216,32 @@ module "observability" {
   oidc_provider_arn = module.eks.oidc_provider_arn
   oidc_provider_url = module.eks.oidc_provider_url
 
+  # with the open source stack on, the collector also sends traces to Tempo
+  tempo_endpoint = var.enable_observability_oss ? "tempo.monitoring.svc.cluster.local:4317" : ""
+
   tags = { Environment = var.environment, Terraform = "true" }
 
   # nodes must exist for the add-ons, and the Istio CRDs for the Telemetry resource
   depends_on = [module.eks, module.istio]
+}
+
+module "observability_oss" {
+  source = "./observability_oss"
+  count  = var.enable_observability_oss ? 1 : 0
+
+  environment            = var.environment
+  cluster_name           = var.eks_cluster_name
+  aws_region             = var.aws_region
+  oidc_provider_arn      = module.eks.oidc_provider_arn
+  oidc_provider_url      = module.eks.oidc_provider_url
+  public_subnet_ids      = data.terraform_remote_state.bootstrap.outputs.public_subnets
+  node_security_group_id = module.eks.node_security_group_id
+
+  # the AWS stack owns the mesh Telemetry resource; without it the open source stack creates its own
+  create_mesh_telemetry = !var.enable_observability_aws
+
+  tags = { Environment = var.environment, Terraform = "true" }
+
+  # needs the cluster, the Istio CRDs, and the LB controller webhook ready
+  depends_on = [module.eks, module.istio, module.lbcontroller]
 }
