@@ -33,6 +33,7 @@ resource "helm_release" "loki" {
   chart      = "loki"
   version    = var.loki_version
   wait       = false
+  replace    = true # a failed first install can be re-installed under the same name
 
   values = [yamlencode({
     deploymentMode = "SingleBinary"
@@ -78,6 +79,7 @@ resource "helm_release" "tempo" {
   chart      = "tempo"
   version    = var.tempo_version
   wait       = false
+  replace    = true # a failed first install can be re-installed under the same name
 
   values = [yamlencode({
     tempo = {
@@ -98,6 +100,7 @@ resource "helm_release" "alloy" {
   chart      = "alloy"
   version    = var.alloy_version
   wait       = false
+  replace    = true # a failed first install can be re-installed under the same name
 
   values = [yamlencode({
     controller = { type = "daemonset" }
@@ -154,6 +157,7 @@ resource "helm_release" "alloy_events" {
   chart      = "alloy"
   version    = var.alloy_version
   wait       = false
+  replace    = true # a failed first install can be re-installed under the same name
 
   values = [yamlencode({
     controller = { type = "deployment", replicas = 1 }
@@ -241,6 +245,7 @@ resource "helm_release" "grafana_spc" {
   namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
   chart     = "${path.module}/grafana-spc"
   wait      = false
+  replace   = true # a failed first install can be re-installed under the same name
 
   values = [yamlencode({
     region     = var.aws_region
@@ -267,6 +272,7 @@ resource "helm_release" "kps" {
   chart      = "kube-prometheus-stack"
   version    = var.kube_prometheus_stack_version
   wait       = false
+  replace    = true # a failed first install can be re-installed under the same name
   depends_on = [helm_release.grafana_spc]
 
   values = [yamlencode({
@@ -418,6 +424,7 @@ resource "helm_release" "mesh_telemetry" {
   namespace = "istio-system"
   chart     = "${path.module}/mesh-telemetry"
   wait      = false
+  replace   = true # a failed first install can be re-installed under the same name
 
   values = [yamlencode({ samplingPercentage = var.trace_sampling_percentage })]
 }
