@@ -5,3 +5,8 @@ output "auth_cnames" {
     "auth-corp" = module.cognito.corp_auth_cname
   }
 }
+
+output "grafana_cname" {
+  description = "Create a CNAME grafana.windevopscloud.com -> this value"
+  value       = try(module.observability_oss[0].grafana_nlb_dns, null)
+}

@@ -57,6 +57,7 @@ resource "helm_release" "otel" {
     { name = "roleArn", value = aws_iam_role.otel_collector.arn },
     { name = "region", value = var.aws_region },
     { name = "samplingPercentage", value = tostring(var.trace_sampling_percentage) },
+    { name = "tempoEndpoint", value = var.tempo_endpoint },
   ]
 
   depends_on = [

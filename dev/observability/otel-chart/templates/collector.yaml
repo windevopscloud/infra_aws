@@ -28,9 +28,15 @@ spec:
     exporters:
       awsxray:
         region: {{ .Values.region }}
+{{- if .Values.tempoEndpoint }}
+      otlp/tempo:
+        endpoint: {{ .Values.tempoEndpoint }}
+        tls:
+          insecure: true
+{{- end }}
     service:
       pipelines:
         traces:
           receivers: [otlp]
           processors: [batch]
-          exporters: [awsxray]
+          exporters: [awsxray{{- if .Values.tempoEndpoint }}, otlp/tempo{{- end }}]

@@ -35,7 +35,7 @@ resource "helm_release" "istiod" {
 
     # traces go to the OpenTelemetry collector (observability module), which sends them to X-Ray
     { name = "meshConfig.extensionProviders[0].name", value = "otel-tracing" },
-    { name = "meshConfig.extensionProviders[0].opentelemetry.service", value = "otel-collector.observability.svc.cluster.local" },
+    { name = "meshConfig.extensionProviders[0].opentelemetry.service", value = var.tracing_service },
     { name = "meshConfig.extensionProviders[0].opentelemetry.port", value = "4317" },
   ]
 

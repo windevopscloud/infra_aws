@@ -1,0 +1,4 @@
+apiVersion: v2
+name: mesh-telemetry
+version: 0.1.0
+description: Mesh-wide Istio tracing (used when the AWS observability stack is off)
