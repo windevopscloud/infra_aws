@@ -1,0 +1,34 @@
+name: mirror-cluster-autoscaler-image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Cluster Autoscaler image tag (minor must match the EKS version)"
+        required: true
+        default: "v1.35.2"
+
+env:
+  AWS_REGION: us-west-2
+  AWS_DEFAULT_REGION: us-west-2
+
+jobs:
+  mirror:
+    runs-on: runner_projectA
+    env:
+      VERSION: ${{ github.event.inputs.version }}
+    steps:
+      - name: Copy image from registry.k8s.io to private ECR
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          SRC="registry.k8s.io/autoscaling/cluster-autoscaler:${VERSION}"
+          DST="${REGISTRY}/cluster-autoscaler:${VERSION}"
+
+          aws ecr get-login-password --region "$AWS_REGION" | \
+            docker login --username AWS --password-stdin "$REGISTRY"
+          docker pull "$SRC"
+          docker tag "$SRC" "$DST"
+          docker push "$DST"
+          docker logout "$REGISTRY" || true
+          echo "Mirrored ${DST}" >> "$GITHUB_STEP_SUMMARY"

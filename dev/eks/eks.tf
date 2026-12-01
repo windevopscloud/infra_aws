@@ -24,6 +24,12 @@ resource "aws_eks_node_group" "this" {
     min_size     = var.lt_min_size
   }
 
+  # Cluster Autoscaler finds this node group by these tags (EKS copies them to the Auto Scaling group)
+  tags = {
+    "k8s.io/cluster-autoscaler/enabled"                 = "true"
+    "k8s.io/cluster-autoscaler/${var.eks_cluster_name}" = "owned"
+  }
+
   # Reference your launch template
   launch_template {
     id      = aws_launch_template.eks_nodes.id
@@ -32,6 +38,11 @@ resource "aws_eks_node_group" "this" {
 
   update_config {
     max_unavailable = 1
+  }
+
+  # The autoscaler changes the size at run time; do not let a later apply reset it to lt_desired_size
+  lifecycle {
+    ignore_changes = [scaling_config[0].desired_size]
   }
 
   depends_on = [

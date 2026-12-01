@@ -114,3 +114,15 @@ variable "eks_addon_secrets_store_csi" {
   type        = string
   description = "Addon version for aws-secrets-store-csi-driver-provider"
 }
+
+variable "cluster_autoscaler_chart_version" {
+  type        = string
+  description = "Cluster Autoscaler Helm chart version (exact; the Helm provider rejects ranges)"
+  default     = "9.55.1"
+}
+
+variable "cluster_autoscaler_image_tag" {
+  type        = string
+  description = "Cluster Autoscaler image tag; keep its minor version equal to eks_version"
+  default     = "v1.35.2"
+}
