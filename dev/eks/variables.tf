@@ -126,3 +126,10 @@ variable "cluster_autoscaler_image_tag" {
   description = "Cluster Autoscaler image tag; keep its minor version equal to eks_version"
   default     = "v1.35.2"
 }
+
+variable "enable_cluster_autoscaler" {
+  type        = bool
+  description = "Run Cluster Autoscaler on the managed node group (turn off when Karpenter is used)"
+  default     = true
+}
+
