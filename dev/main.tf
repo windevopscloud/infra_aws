@@ -22,6 +22,7 @@ module "eks" {
   lt_disk_size                = var.lt_disk_size
   lt_key_name                 = var.lt_key_name
   eks_tools_instance_type     = var.eks_tools_instance_type
+  enable_cluster_autoscaler   = var.enable_cluster_autoscaler
 
   tags = {
     Environment = var.environment
