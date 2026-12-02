@@ -202,3 +202,15 @@ variable "enable_observability_oss" {
   default     = true
   description = "Open source: Prometheus, Grafana, Loki, Tempo, Alloy"
 }
+
+variable "enable_karpenter" {
+  type        = bool
+  description = "Install Karpenter (needs enable_cluster_autoscaler = false)"
+  default     = false
+}
+
+variable "enable_cluster_autoscaler" {
+  type        = bool
+  description = "Install Cluster Autoscaler on the managed node group"
+  default     = true
+}
