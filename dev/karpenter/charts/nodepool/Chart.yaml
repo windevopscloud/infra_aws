@@ -1,0 +1,5 @@
+apiVersion: v2
+name: karpenter-nodepool
+description: Karpenter EC2NodeClass and NodePool
+version: 0.1.0
+appVersion: "1.0"

@@ -1,0 +1,25 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: {{ .Values.name }}
+spec:
+  amiSelectorTerms:
+    - alias: {{ .Values.amiAlias | quote }}
+  instanceProfile: {{ .Values.instanceProfile | quote }}
+  subnetSelectorTerms:
+    {{- range .Values.subnetIds }}
+    - id: {{ . | quote }}
+    {{- end }}
+  securityGroupSelectorTerms:
+    {{- range .Values.securityGroupIds }}
+    - id: {{ . | quote }}
+    {{- end }}
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: {{ .Values.volumeSize }}Gi
+        volumeType: gp3
+        encrypted: true
+        deleteOnTermination: true
+  tags:
+    {{- toYaml .Values.tags | nindent 4 }}

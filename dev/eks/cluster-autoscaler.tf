@@ -1,8 +1,11 @@
+# Switch: enable_cluster_autoscaler (turn it off when Karpenter is on).
 # Cluster Autoscaler: adds a node when a pod is Pending for lack of CPU, memory or pod slots,
 # and removes under-used nodes. It resizes the managed node group between min_size and max_size.
 # The node group carries the two auto-discovery tags (see eks.tf).
 
 data "aws_iam_policy_document" "cluster_autoscaler_assume" {
+  count = var.enable_cluster_autoscaler ? 1 : 0
+
   statement {
     effect  = "Allow"
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -24,12 +27,15 @@ data "aws_iam_policy_document" "cluster_autoscaler_assume" {
 }
 
 resource "aws_iam_role" "cluster_autoscaler" {
+  count              = var.enable_cluster_autoscaler ? 1 : 0
   name               = "${var.eks_cluster_name}-cluster-autoscaler-role"
-  assume_role_policy = data.aws_iam_policy_document.cluster_autoscaler_assume.json
+  assume_role_policy = data.aws_iam_policy_document.cluster_autoscaler_assume[0].json
   tags               = var.tags
 }
 
 data "aws_iam_policy_document" "cluster_autoscaler" {
+  count = var.enable_cluster_autoscaler ? 1 : 0
+
   # read-only discovery
   statement {
     effect = "Allow"
@@ -70,12 +76,14 @@ data "aws_iam_policy_document" "cluster_autoscaler" {
 }
 
 resource "aws_iam_role_policy" "cluster_autoscaler" {
+  count  = var.enable_cluster_autoscaler ? 1 : 0
   name   = "cluster-autoscaler"
-  role   = aws_iam_role.cluster_autoscaler.id
-  policy = data.aws_iam_policy_document.cluster_autoscaler.json
+  role   = aws_iam_role.cluster_autoscaler[0].id
+  policy = data.aws_iam_policy_document.cluster_autoscaler[0].json
 }
 
 resource "helm_release" "cluster_autoscaler" {
+  count      = var.enable_cluster_autoscaler ? 1 : 0
   name       = "cluster-autoscaler"
   namespace  = "kube-system"
   repository = "https://kubernetes.github.io/autoscaler"
@@ -95,7 +103,7 @@ resource "helm_release" "cluster_autoscaler" {
       serviceAccount = {
         create      = true
         name        = "cluster-autoscaler"
-        annotations = { "eks.amazonaws.com/role-arn" = aws_iam_role.cluster_autoscaler.arn }
+        annotations = { "eks.amazonaws.com/role-arn" = aws_iam_role.cluster_autoscaler[0].arn }
       }
     }
 
@@ -121,4 +129,20 @@ resource "helm_release" "cluster_autoscaler" {
     aws_eks_addon.vpc_cni,
     aws_iam_role_policy.cluster_autoscaler,
   ]
+}
+
+# the resources above gained a count; keep the existing state entries instead of destroying and recreating them
+moved {
+  from = aws_iam_role.cluster_autoscaler
+  to   = aws_iam_role.cluster_autoscaler[0]
+}
+
+moved {
+  from = aws_iam_role_policy.cluster_autoscaler
+  to   = aws_iam_role_policy.cluster_autoscaler[0]
+}
+
+moved {
+  from = helm_release.cluster_autoscaler
+  to   = helm_release.cluster_autoscaler[0]
 }

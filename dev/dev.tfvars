@@ -58,3 +58,7 @@ cognito_corp_auth_domain     = "auth-corp.windevopscloud.com"
 # observability: set either to false to leave that stack out (both true = run side by side)
 enable_observability_aws = false
 enable_observability_oss = true
+
+# node autoscaling: pick one. Cluster Autoscaler scales the node group; Karpenter launches nodes directly
+enable_cluster_autoscaler = false
+enable_karpenter          = true
